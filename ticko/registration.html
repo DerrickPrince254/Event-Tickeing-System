@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register - Tickify</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0F172A;
+            /* Slate 900 */
+            color: #E2E8F0;
+            /* Slate 200 */
+        }
+
+        .form-card {
+            background-color: #1F2937;
+            /* Gray 800 */
+            border: 1px solid #374151;
+            /* Gray 700 */
+        }
+
+        input {
+            background-color: #374151;
+            /* Gray 700 */
+            color: #E2E8F0;
+            border: 1px solid #4B5563;
+            /* Gray 600 */
+        }
+
+        input:focus {
+            border-color: #6366F1;
+            /* Indigo 500 */
+        }
+
+        button {
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+        }
+
+        button:hover {
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="form-card w-full max-w-md p-8 rounded-2xl shadow-2xl">
+        <!-- Logo/Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-black text-white tracking-widest mb-2">TICK<span class="text-indigo-400">IFY</span></h1>
+            <h2 class="text-xl font-bold text-gray-300">Create an Account</h2>
+        </div>
+
+        <div id="status-message" class="hidden mb-4 p-4 rounded-lg text-sm font-medium text-center"></div>
+
+        <form id="registration-form" autocomplete="off" novalidate class="space-y-5">
+            <div>
+                <label for="name" class="block text-sm font-medium text-gray-300 mb-1">Full Name</label>
+                <input id="name" name="name" type="text" required 
+                    class="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition duration-200"
+                    placeholder="John Doe" />
+            </div>
+
+            <div>
+                <label for="email" class="block text-sm font-medium text-gray-300 mb-1">Email Address</label>
+                <input id="email" name="email" type="email" required 
+                    class="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition duration-200"
+                    placeholder="john@example.com" />
+            </div>
+
+            <div>
+                <label for="tel" class="block text-sm font-medium text-gray-300 mb-1">Phone Number</label>
+                <input id="tel" name="tel" type="tel" required 
+                    class="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition duration-200"
+                    placeholder="+2547XXXXXXXX" />
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-300 mb-1">Password</label>
+                <input id="password" name="password" type="password" required 
+                    class="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition duration-200"
+                    placeholder="••••••••" />
+                <p class="text-xs text-gray-500 mt-1">Must be at least 6 characters</p>
+            </div>
+
+            <button id="register-button" type="submit"
+                class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-lg transition duration-200 shadow-lg transform hover:-translate-y-0.5">
+                Register
+            </button>
+        </form>
+
+        <div class="mt-6 text-center text-sm text-gray-400">
+            Already have an account? 
+            <a href="login.html" class="text-indigo-400 hover:text-indigo-300 font-medium transition">Login here</a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('registration-form');
+            const statusBox = document.getElementById('status-message');
+            const submitBtn = document.getElementById('register-button');
+
+            function showMessage(msg, type = 'error') {
+                statusBox.textContent = msg;
+                statusBox.className = `mb-4 p-4 rounded-lg text-sm font-medium text-center ${
+                    type === 'success' ? 'bg-green-900/50 text-green-200 border border-green-800' : 'bg-red-900/50 text-red-200 border border-red-800'
+                }`;
+                statusBox.classList.remove('hidden');
+            }
+
+            function clearMessage() {
+                statusBox.classList.add('hidden');
+                statusBox.textContent = '';
+            }
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearMessage();
+
+                const name = form.name.value.trim();
+                const email = form.email.value.trim();
+                const tel = form.tel.value.trim();
+                const password = form.password.value;
+
+                if (!name || !email || !tel || !password) {
+                    showMessage('All fields are required.');
+                    return;
+                }
+
+                if (password.length < 6) {
+                    showMessage('Password must be at least 6 characters.');
+                    return;
+                }
+
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    showMessage('Invalid email address.');
+                    return;
+                }
+
+                const fd = new FormData(form);
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Registering...';
+                submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+
+                try {
+                    const res = await fetch('register.php', {
+                        method: 'POST',
+                        body: fd
+                    });
+
+                    const contentType = res.headers.get("content-type");
+
+                    if (contentType && contentType.indexOf("application/json") !== -1) {
+                        const data = await res.json();
+
+                        if (data && data.status === 'success') {
+                            showMessage(data.message || 'Registration successful.', 'success');
+                            setTimeout(() => window.location.href = 'login.html', 1500);
+                        } else {
+                            showMessage((data && data.message) || 'Registration failed.');
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = 'Register';
+                            submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+                        }
+                    } else {
+                        // Handle non-JSON response (likely HTML error from server)
+                        const text = await res.text();
+                        console.error('Server returned non-JSON response:', text);
+
+                        if (res.status === 405) {
+                            showMessage('Error 405: Method Not Allowed. Please ensure you are running this on a PHP server (not Live Server).');
+                        } else {
+                            showMessage(`Server Error (${res.status}). Check console for details.`);
+                        }
+
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Register';
+                        submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showMessage('Network or server error. Check console.');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Register';
+                    submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

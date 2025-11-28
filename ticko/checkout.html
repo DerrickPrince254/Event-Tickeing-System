@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Tickify</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0F172A;
+            color: #E2E8F0;
+        }
+
+        .card {
+            background-color: #1F2937;
+            border: 1px solid #374151;
+        }
+    </style>
+</head>
+
+<body class="p-8">
+    <div class="max-w-5xl mx-auto">
+        <h1 class="text-3xl font-bold mb-8 text-white">Checkout</h1>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Event Details -->
+            <div class="card p-6 rounded-xl h-fit">
+                <h2 class="text-xl font-bold mb-4 text-indigo-400">Order Summary</h2>
+                <div id="event-loading" class="text-center py-4">Loading event details...</div>
+                <div id="event-details" class="hidden space-y-4">
+                    <img id="event-image" src="" alt="Event" class="w-full h-48 object-cover rounded-lg mb-4">
+                    <div>
+                        <h3 id="event-title" class="text-2xl font-bold text-white"></h3>
+                        <p id="event-date" class="text-gray-400 mt-1"></p>
+                        <p id="event-venue" class="text-gray-400"></p>
+                    </div>
+
+                    <!-- Quantity Selector -->
+                    <div class="border-t border-gray-700 pt-4 mt-4">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Number of Tickets</label>
+                        <div class="flex items-center space-x-4">
+                            <button type="button" id="decrease-qty"
+                                class="w-10 h-10 rounded-lg bg-gray-700 hover:bg-gray-600 text-white font-bold">-</button>
+                            <span id="ticket-qty" class="text-xl font-bold text-white">1</span>
+                            <button type="button" id="increase-qty"
+                                class="w-10 h-10 rounded-lg bg-gray-700 hover:bg-gray-600 text-white font-bold">+</button>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-gray-700 pt-4 mt-4">
+                        <div class="flex justify-between items-center text-lg font-bold">
+                            <span>Total</span>
+                            <span id="event-price" class="text-green-400"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Form -->
+            <div class="card p-6 rounded-xl">
+                <h2 class="text-xl font-bold mb-6 text-indigo-400">Payment Details</h2>
+
+                <!-- Payment Method Tabs -->
+                <div class="flex space-x-4 mb-6">
+                    <button type="button" id="tab-card"
+                        class="flex-1 py-2 rounded-lg bg-indigo-600 text-white font-medium transition">Credit
+                        Card</button>
+                    <button type="button" id="tab-mpesa"
+                        class="flex-1 py-2 rounded-lg bg-gray-700 text-gray-300 font-medium hover:bg-gray-600 transition">M-Pesa</button>
+                </div>
+
+                <form id="payment-form" class="space-y-4">
+                    <input type="hidden" id="payment-method" value="card">
+
+                    <!-- Card Details -->
+                    <div id="card-fields" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Cardholder Name</label>
+                            <input type="text" id="card-name"
+                                class="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                                placeholder="John Doe">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Card Number</label>
+                            <input type="text" id="card-number"
+                                class="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                                placeholder="0000 0000 0000 0000">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-1">Expiry Date</label>
+                                <input type="text" id="card-expiry"
+                                    class="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                                    placeholder="MM/YY">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-1">CVV</label>
+                                <input type="text" id="card-cvv"
+                                    class="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                                    placeholder="123">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- M-Pesa Details -->
+                    <div id="mpesa-fields" class="hidden space-y-4">
+                        <div class="bg-green-900/20 border border-green-500/30 p-4 rounded-lg mb-4">
+                            <p class="text-sm text-green-400">Enter your M-Pesa number. You will receive a prompt on
+                                your phone to complete the payment.</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">M-Pesa Phone Number</label>
+                            <input type="tel" id="mpesa-phone"
+                                class="w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-green-500/50"
+                                placeholder="0712 345 678">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="pay-button"
+                        class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-lg mt-6 transition duration-200 shadow-lg">
+                        Pay & Book Ticket
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const eventId = urlParams.get('eventId');
+            let basePrice = 0;
+            let quantity = 1;
+
+            if (!eventId) {
+                alert('No event specified');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // UI Elements
+            const qtySpan = document.getElementById('ticket-qty');
+            const priceSpan = document.getElementById('event-price');
+            const tabCard = document.getElementById('tab-card');
+            const tabMpesa = document.getElementById('tab-mpesa');
+            const cardFields = document.getElementById('card-fields');
+            const mpesaFields = document.getElementById('mpesa-fields');
+            const paymentMethodInput = document.getElementById('payment-method');
+            const payButton = document.getElementById('pay-button');
+
+            // Toggle Payment Methods
+            tabCard.addEventListener('click', () => {
+                tabCard.classList.add('bg-indigo-600', 'text-white');
+                tabCard.classList.remove('bg-gray-700', 'text-gray-300');
+                tabMpesa.classList.add('bg-gray-700', 'text-gray-300');
+                tabMpesa.classList.remove('bg-green-600', 'text-white');
+
+                cardFields.classList.remove('hidden');
+                mpesaFields.classList.add('hidden');
+                paymentMethodInput.value = 'card';
+                payButton.classList.remove('bg-green-600', 'hover:bg-green-500');
+                payButton.classList.add('bg-indigo-600', 'hover:bg-indigo-500');
+            });
+
+            tabMpesa.addEventListener('click', () => {
+                tabMpesa.classList.add('bg-green-600', 'text-white');
+                tabMpesa.classList.remove('bg-gray-700', 'text-gray-300');
+                tabCard.classList.add('bg-gray-700', 'text-gray-300');
+                tabCard.classList.remove('bg-indigo-600', 'text-white');
+
+                mpesaFields.classList.remove('hidden');
+                cardFields.classList.add('hidden');
+                paymentMethodInput.value = 'mpesa';
+                payButton.classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
+                payButton.classList.add('bg-green-600', 'hover:bg-green-500');
+            });
+
+            // Quantity Logic
+            function updateTotal() {
+                const total = basePrice * quantity;
+                priceSpan.textContent = 'KES ' + total.toLocaleString();
+                qtySpan.textContent = quantity;
+            }
+
+            document.getElementById('decrease-qty').addEventListener('click', () => {
+                if (quantity > 1) {
+                    quantity--;
+                    updateTotal();
+                }
+            });
+
+            document.getElementById('increase-qty').addEventListener('click', () => {
+                if (quantity < 10) { // Max 10 tickets
+                    quantity++;
+                    updateTotal();
+                }
+            });
+
+            // Load Event Details
+            try {
+                const response = await fetch(`api/get_event.php?id=${eventId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const event = data.event;
+                    basePrice = parseFloat(event.price);
+
+                    document.getElementById('event-loading').classList.add('hidden');
+                    document.getElementById('event-details').classList.remove('hidden');
+
+                    document.getElementById('event-title').textContent = event.title;
+                    document.getElementById('event-date').textContent = new Date(event.date).toLocaleString();
+                    document.getElementById('event-venue').textContent = event.venue;
+                    document.getElementById('event-image').src = event.image_url || 'https://placehold.co/600x400/1E293B/64748B/png?text=Event';
+
+                    updateTotal();
+                } else {
+                    alert('Event not found');
+                    window.location.href = 'index.html';
+                }
+            } catch (error) {
+                console.error('Error loading event:', error);
+                alert('Failed to load event details');
+            }
+
+            // Handle Payment
+            document.getElementById('payment-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const method = paymentMethodInput.value;
+                if (method === 'card') {
+                    // Basic validation for card
+                    if (!document.getElementById('card-name').value || !document.getElementById('card-number').value) {
+                        alert('Please fill in card details');
+                        return;
+                    }
+                } else {
+                    // Basic validation for M-Pesa
+                    if (!document.getElementById('mpesa-phone').value) {
+                        alert('Please enter M-Pesa phone number');
+                        return;
+                    }
+                }
+
+                payButton.disabled = true;
+                payButton.textContent = method === 'mpesa' ? 'Sending Request...' : 'Processing Payment...';
+
+                if (method === 'mpesa') {
+                    try {
+                        const response = await fetch('api/mpesa_stk_push.php', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                phone: document.getElementById('mpesa-phone').value,
+                                amount: 1 // Test amount
+                            })
+                        });
+
+                        const result = await response.json();
+
+                        if (result.success) {
+                            alert('STK Push sent! Please check your phone to complete the payment.');
+                            // In a real app, we would wait for the callback here.
+                            // For testing, we assume success and redirect.
+                            window.location.href = 'payment-success.html';
+                        } else {
+                            alert('STK Push failed: ' + (result.message || 'Unknown error'));
+                            payButton.disabled = false;
+                            payButton.textContent = 'Pay & Book Ticket';
+                        }
+                    } catch (error) {
+                        console.error('M-Pesa error:', error);
+                        alert('Failed to initiate M-Pesa payment. Check console for details.');
+                        payButton.disabled = false;
+                        payButton.textContent = 'Pay & Book Ticket';
+                    }
+                    return;
+                }
+
+                // Simulate payment delay for Card
+                await new Promise(r => setTimeout(r, 1500));
+
+                // Book Ticket (Card Flow)
+                try {
+                    const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+                    if (!userInfo) {
+                        alert('Please login to continue');
+                        window.location.href = 'login.html';
+                        return;
+                    }
+
+                    const response = await fetch('api/book_ticket.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            event_id: eventId,
+                            quantity: quantity,
+                            payment_method: method,
+                            mpesa_phone: document.getElementById('mpesa-phone').value
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        window.location.href = 'payment-success.html';
+                    } else {
+                        alert('Booking failed: ' + result.message);
+                        payButton.disabled = false;
+                        payButton.textContent = 'Pay & Book Ticket';
+                    }
+                } catch (error) {
+                    console.error('Booking error:', error);
+                    alert('An error occurred');
+                    payButton.disabled = false;
+                    payButton.textContent = 'Pay & Book Ticket';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tickify - Organizer Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            color: #E2E8F0;
+        }
+
+        .dashboard-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Modal Styles */
+        .modal {
+            transition: opacity 0.25s ease;
+        }
+
+        body.modal-active {
+            overflow-x: hidden;
+            overflow-y: visible !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="bg-gray-900/80 backdrop-blur-md sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0">
+                    <a href="homepage.html" class="text-2xl font-black text-white tracking-widest">
+                        TICK<span class="text-indigo-400">IFY</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex space-x-8 text-sm font-medium">
+                    <a href="homepage.html" class="text-gray-300 hover:text-indigo-400 transition duration-150">Home</a>
+                    <a href="events.html" class="text-gray-300 hover:text-indigo-400 transition duration-150">Events</a>
+                    <a href="client.html" class="text-gray-300 hover:text-indigo-400 transition duration-150">My
+                        Tickets</a>
+                    <a href="organizer_dashboard.html"
+                        class="text-indigo-400 font-bold transition duration-150">Organizer</a>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button onclick="logout()"
+                        class="text-gray-400 hover:text-white text-sm font-semibold">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="min-h-screen py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- Header -->
+            <div class="dashboard-card rounded-2xl p-8 mb-8 text-center">
+                <h1 class="text-4xl font-black text-white mb-4">
+                    Organizer <span class="text-indigo-400">Dashboard</span>
+                </h1>
+                <p class="text-gray-300 text-lg">Manage your events and track performance metrics</p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card rounded-xl p-6 text-center">
+                    <div id="stat-total-events" class="text-3xl font-bold text-indigo-400 mb-2">0</div>
+                    <div class="text-gray-300">Total Events</div>
+                </div>
+                <div class="stat-card rounded-xl p-6 text-center">
+                    <div id="stat-tickets-sold" class="text-3xl font-bold text-green-400 mb-2">0</div>
+                    <div class="text-gray-300">Tickets Sold</div>
+                </div>
+                <div class="stat-card rounded-xl p-6 text-center">
+                    <div id="stat-revenue" class="text-3xl font-bold text-yellow-400 mb-2">$0</div>
+                    <div class="text-gray-300">Revenue</div>
+                </div>
+                <div class="stat-card rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold text-purple-400 mb-2">--</div>
+                    <div class="text-gray-300">Avg Rating</div>
+                </div>
+            </div>
+
+            <!-- Main Dashboard Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                <!-- Event Management -->
+                <div class="lg:col-span-2">
+                    <div class="dashboard-card rounded-2xl p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-2xl font-bold text-white">My Events</h2>
+                            <button onclick="openCreateModal()"
+                                class="btn-primary text-white px-6 py-2 rounded-lg font-semibold">
+                                + Create Event
+                            </button>
+                        </div>
+
+                        <div id="events-list" class="space-y-4">
+                            <p class="text-center text-gray-400 py-4">Loading events...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="space-y-6">
+                    <!-- Revenue Chart -->
+                    <div class="dashboard-card rounded-2xl p-6">
+                        <h3 class="text-xl font-bold text-white mb-4">Revenue Overview</h3>
+                        <div class="h-48 bg-gray-800 rounded-lg flex items-center justify-center">
+                            <canvas id="revenueChart" width="200" height="150"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Event Modal -->
+    <div id="create-event-modal"
+        class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+        <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-50"></div>
+
+        <div class="modal-container bg-gray-800 w-11/12 md:max-w-md mx-auto rounded shadow-lg z-50 overflow-y-auto">
+            <div class="modal-content py-4 text-left px-6">
+                <div class="flex justify-between items-center pb-3">
+                    <p class="text-2xl font-bold text-white">Create New Event</p>
+                    <div class="modal-close cursor-pointer z-50" onclick="closeCreateModal()">
+                        <svg class="fill-current text-white" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                            viewBox="0 0 18 18">
+                            <path
+                                d="M14.53 4.53l-1.06-1.06L9 7.94 4.53 3.47 3.47 4.53 7.94 9l-4.47 4.47 1.06 1.06L9 10.06l4.47 4.47 1.06-1.06L10.06 9z">
+                            </path>
+                        </svg>
+                    </div>
+                </div>
+
+                <form id="create-event-form" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Event Title</label>
+                        <input type="text" name="title" required
+                            class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Date & Time</label>
+                        <input type="datetime-local" name="event_date" required
+                            class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Venue</label>
+                        <input type="text" name="venue" required
+                            class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Price ($)</label>
+                            <input type="number" name="ticket_price" required
+                                class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Total Tickets</label>
+                            <input type="number" name="total_tickets" required value="100"
+                                class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Description</label>
+                        <textarea name="description" rows="3"
+                            class="w-full bg-gray-700 border border-gray-600 rounded px-3 py-2 text-white focus:outline-none focus:border-indigo-500"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Event Poster</label>
+                        <input type="file" name="poster" accept="image/*" class="w-full text-gray-300">
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button type="submit"
+                            class="btn-primary text-white px-6 py-2 rounded-lg font-semibold w-full">Create
+                            Event</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Authentication Check ---
+        async function checkAuth() {
+            try {
+                const response = await fetch('api/organizer/stats.php');
+                const data = await response.json();
+                if (!data.success && data.message === 'User not logged in') {
+                    window.location.href = 'login.html';
+                } else {
+                    loadDashboardData(data);
+                }
+            } catch (error) {
+                console.error('Auth check failed', error);
+            }
+        }
+
+        // --- Dashboard Logic ---
+        async function loadDashboardData(statsData) {
+            // Update Stats
+            if (statsData && statsData.stats) {
+                document.getElementById('stat-tickets-sold').textContent = statsData.stats.total_tickets || 0;
+                document.getElementById('stat-revenue').textContent = '$' + (statsData.stats.total_revenue || 0);
+
+                // Update Chart
+                if (statsData.trends) {
+                    updateChart(statsData.trends);
+                }
+            }
+
+            // Load Events
+            loadEvents();
+        }
+
+        async function loadEvents() {
+            const container = document.getElementById('events-list');
+            try {
+                const response = await fetch('api/organizer/get_events.php');
+                const data = await response.json();
+
+                if (data.success) {
+                    const events = data.events;
+                    document.getElementById('stat-total-events').textContent = events.length;
+
+                    if (events.length === 0) {
+                        container.innerHTML = '<p class="text-center text-gray-400 py-4">No events found. Create your first event!</p>';
+                        return;
+                    }
+
+                    container.innerHTML = events.map(event => `
+                        <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-semibold text-white mb-2">${event.title}</h3>
+                                    <div class="flex items-center space-x-4 text-sm text-gray-400">
+                                        <span>📅 ${new Date(event.date).toLocaleDateString()}</span>
+                                        <span>📍 ${event.venue}</span>
+                                        <span>💵 $${event.price}</span>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="deleteEvent(${event.id})" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm transition">
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                container.innerHTML = '<p class="text-center text-red-400">Failed to load events.</p>';
+            }
+        }
+
+        // --- Event Creation ---
+        function openCreateModal() {
+            const modal = document.getElementById('create-event-modal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            document.body.classList.add('modal-active');
+        }
+
+        function closeCreateModal() {
+            const modal = document.getElementById('create-event-modal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            document.body.classList.remove('modal-active');
+        }
+
+        document.getElementById('create-event-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.textContent;
+
+            btn.disabled = true;
+            btn.textContent = 'Creating...';
+
+            try {
+                const response = await fetch('api/organizer/create_event.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('Event created successfully!');
+                    closeCreateModal();
+                    e.target.reset();
+                    loadEvents(); // Refresh list
+                    // Refresh stats as well
+                    const statsRes = await fetch('api/organizer/stats.php');
+                    const statsData = await statsRes.json();
+                    loadDashboardData(statsData);
+                } else {
+                    alert('Failed: ' + result.message);
+                }
+            } catch (error) {
+                console.error(error);
+                alert('An error occurred.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        });
+
+        // --- Event Deletion ---
+        async function deleteEvent(eventId) {
+            if (!confirm('Are you sure you want to delete this event? This action cannot be undone.')) return;
+
+            try {
+                const response = await fetch('api/organizer/delete_event.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ event_id: eventId })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    loadEvents(); // Refresh list
+                } else {
+                    alert('Failed to delete: ' + result.message);
+                }
+            } catch (error) {
+                console.error(error);
+                alert('An error occurred.');
+            }
+        }
+
+        // --- Chart ---
+        function updateChart(trends) {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            // Destroy existing chart if needed (simple implementation assumes one init)
+            if (window.myRevenueChart) window.myRevenueChart.destroy();
+
+            window.myRevenueChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Object.keys(trends),
+                    datasets: [{
+                        label: 'Revenue',
+                        data: Object.values(trends),
+                        borderColor: '#6366F1',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: '#374151' }, ticks: { color: '#9CA3AF' } },
+                        x: { grid: { display: false }, ticks: { color: '#9CA3AF' } }
+                    }
+                }
+            });
+        }
+
+        function logout() {
+            // Simple redirect for now, ideally call a logout endpoint
+            window.location.href = 'index.html';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', checkAuth);
+    </script>
+</body>
+
+</html>

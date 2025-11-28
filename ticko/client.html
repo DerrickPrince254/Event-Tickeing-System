@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tickify - My Tickets</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0F172A;
+            /* Slate 900 */
+            color: #E2E8F0;
+            min-height: 100vh;
+        }
+
+        .ticket-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .ticket-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 8px 32px 0 rgba(99, 102, 241, 0.25);
+            border-color: #6366F1;
+        }
+
+        .profile-animate {
+            animation: fadeInDown 1s;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .glow {
+            box-shadow: 0 0 0 2px #6366F1, 0 0 16px 4px #6366F1;
+        }
+
+        .card {
+            background-color: #2d3748;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        input[type="search"],
+        select,
+        input[type="date"] {
+            background-color: #4a5568;
+            border: 1px solid #718096;
+            color: #e2e8f0;
+            padding: 0.75rem;
+            border-radius: 0.25rem;
+        }
+
+        .order-history-section {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="bg-gray-900/80 backdrop-blur-md sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0">
+                    <a href="homepage.html" class="text-2xl font-black text-white tracking-widest">
+                        TICK<span class="text-indigo-400">IFY</span>
+                    </a>
+                </div>
+                <!-- Nav Links -->
+                <div class="hidden md:flex space-x-8 text-sm font-medium">
+                    <a href="homepage.html" class="text-gray-300 hover:text-indigo-400 transition duration-150">Home</a>
+                    <a href="events.html" class="text-gray-300 hover:text-indigo-400 transition duration-150">Events</a>
+                    <a href="client.html" class="text-indigo-400 font-bold transition duration-150">My Tickets</a>
+                    <a href="organizer.html"
+                        class="text-gray-300 hover:text-indigo-400 transition duration-150">Organizer</a>
+                </div>
+                <!-- Profile Section in Navbar -->
+                <div id="navbar-auth" class="flex items-center space-x-3">
+                    <!-- Content populated by JS -->
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+
+            if (!userInfo) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Update Navbar
+            const navbarAuth = document.getElementById('navbar-auth');
+            navbarAuth.innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <div class="flex items-center space-x-2 bg-gray-800 px-3 py-1 rounded-lg glow">
+                        <img src="https://placehold.co/32x32/6366F1/fff?text=${userInfo.name.charAt(0)}" alt="Profile"
+                            class="rounded-full w-8 h-8 object-cover border-2 border-indigo-500">
+                        <span class="text-white text-sm font-semibold">${userInfo.name}</span>
+                    </div>
+                    <button id="logout-btn" class="bg-transparent text-gray-400 text-sm font-semibold px-3 py-2 rounded-lg hover:bg-gray-800 hover:text-white transition duration-150">
+                        Logout
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                localStorage.removeItem('userInfo');
+                window.location.href = 'homepage.html';
+            });
+
+            // Update Profile Section
+            const userNameEl = document.getElementById('user-name');
+            const userEmailEl = document.getElementById('user-email');
+            const userIdEl = document.getElementById('user-id');
+
+            if (userNameEl) userNameEl.innerHTML = `${userInfo.name} <span class="inline-block animate-bounce text-indigo-400" title="Verified">&#10003;</span>`;
+            if (userEmailEl) userEmailEl.textContent = userInfo.email;
+            if (userIdEl) userIdEl.textContent = userInfo.id || 'N/A';
+        });
+    </script>
+
+    <!-- Profile Section -->
+    <section
+        class="max-w-3xl mx-auto mt-12 mb-16 bg-gray-800 rounded-2xl shadow-xl border border-gray-700 p-8 flex flex-col sm:flex-row items-center profile-animate">
+        <img src="https://placehold.co/100x100/6366F1/fff?text=User" alt="Profile Picture"
+            class="rounded-full w-24 h-24 object-cover mb-4 sm:mb-0 sm:mr-8 border-4 border-indigo-500 shadow glow">
+        <div>
+            <h2 class="text-2xl font-bold text-white mb-1 flex items-center gap-2" id="user-name">
+                Jane Doe
+                <span class="inline-block animate-bounce text-indigo-400" title="Verified">&#10003;</span>
+            </h2>
+            <p class="text-gray-400 mb-2" id="user-email">jane.doe@email.com</p>
+            <div class="flex flex-wrap gap-2 mb-2">
+                <span class="bg-indigo-600 text-white text-xs font-semibold px-3 py-1 rounded-full">Verified</span>
+                <span class="bg-gray-700 text-gray-300 text-xs font-semibold px-3 py-1 rounded-full">Member since
+                    2024</span>
+            </div>
+            <a href="registration.html" class="text-indigo-400 hover:underline text-sm">Edit Profile</a>
+        </div>
+    </section>
+
+    <div class="max-w-7xl mx-auto">
+        <!-- User ID Display for Collaboration -->
+        <div class="card mb-8">
+            <p class="text-gray-400 text-sm">Your User ID (for private history):</p>
+            <p id="user-id" class="text-white font-mono break-all"></p>
+        </div>
+
+        <!-- Shopping Cart and Order History Buttons Removed -->
+
+        <!-- Search and Filter Inputs -->
+        <div class="card mb-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <input type="search" id="event-search" placeholder="Search for events..."
+                class="focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <select id="category-filter" class="focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">All Categories</option>
+            </select>
+            <select id="location-filter" class="focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">All Locations</option>
+            </select>
+            <input type="date" id="date-filter" class="focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <!-- Shopping Cart Section Removed -->
+
+        <!-- Main Content: My Tickets -->
+        <main class="max-w-5xl mx-auto py-8 px-4">
+            <h1 class="text-4xl font-extrabold mb-2 text-white text-center animate-pulse">My Tickets</h1>
+            <p class="text-center text-gray-300 mb-10">View and manage your event tickets below. Click a ticket for more
+                details!</p>
+            <!-- Tickets List -->
+            <div id="tickets-list" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Example Ticket Card -->
+                <div class="ticket-card bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-700 flex flex-col sm:flex-row items-center hover:ring-2 hover:ring-indigo-400"
+                    data-ticket-id="#TKF-2895-B3X4" data-event="Summer Beats Festival"
+                    data-date="Sat, July 19, 2025 • 7:00 PM" data-venue="City Park Amphitheater" data-type="VIP"
+                    data-order="123456" data-buyer="Jane Doe" data-price="$120.00" data-status="Awaiting Check-in"
+                    data-description="A night of music, fun, and memories under the stars.">
+                    <img src="https://placehold.co/120x120/6366F1/fff?text=Event" alt="Event"
+                        class="rounded-lg w-28 h-28 object-cover mb-4 sm:mb-0 sm:mr-6">
+                    <div class="flex-1">
+                        <h2 class="text-2xl font-bold text-indigo-400 mb-1">Summer Beats Festival</h2>
+                        <p class="text-gray-300 mb-2">Sat, July 19, 2025 &bull; 7:00 PM</p>
+                        <p class="text-gray-400 mb-2">Venue: City Park Amphitheater</p>
+                        <div class="flex items-center space-x-4">
+                            <span
+                                class="bg-indigo-600 text-white text-xs font-semibold px-3 py-1 rounded-full">VIP</span>
+                            <span class="text-gray-400 text-xs">Order #123456</span>
+                            <span class="text-gray-500 text-xs font-mono">#TKF-2895-B3X4</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 sm:mt-0 sm:ml-6">
+                        <button
+                            class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-semibold text-sm transition buy-ticket-btn">Buy
+                            Ticket</button>
+                        <button
+                            class="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold text-sm transition view-ticket-btn mt-2 hidden">View
+                            Ticket</button>
+                    </div>
+                </div>
+                <!-- Another Example Ticket Card -->
+                <div class="ticket-card bg-gray-800 rounded-xl p-6 shadow-lg border border-gray-700 flex flex-col sm:flex-row items-center hover:ring-2 hover:ring-blue-400"
+                    data-ticket-id="#TKF-8831-Z9Q2" data-event="Tech Innovators Summit"
+                    data-date="Thu, August 7, 2025 • 10:00 AM" data-venue="Downtown Convention Center"
+                    data-type="General" data-order="654321" data-buyer="Jane Doe" data-price="$299.00"
+                    data-status="Awaiting Check-in"
+                    data-description="A summit for the brightest minds in technology and innovation.">
+                    <img src="https://placehold.co/120x120/3B82F6/fff?text=Event" alt="Event"
+                        class="rounded-lg w-28 h-28 object-cover mb-4 sm:mb-0 sm:mr-6">
+                    <div class="flex-1">
+                        <h2 class="text-2xl font-bold text-blue-400 mb-1">Tech Innovators Summit</h2>
+                        <p class="text-gray-300 mb-2">Thu, August 7, 2025 &bull; 10:00 AM</p>
+                        <p class="text-gray-400 mb-2">Venue: Downtown Convention Center</p>
+                        <div class="flex items-center space-x-4">
+                            <span
+                                class="bg-blue-600 text-white text-xs font-semibold px-3 py-1 rounded-full">General</span>
+                            <span class="text-gray-400 text-xs">Order #654321</span>
+                            <span class="text-gray-500 text-xs font-mono">#TKF-8831-Z9Q2</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 sm:mt-0 sm:ml-6">
+                        <button
+                            class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-semibold text-sm transition buy-ticket-btn">Buy
+                            Ticket</button>
+                        <button
+                            class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold text-sm transition view-ticket-btn mt-2 hidden">View
+                            Ticket</button>
+                    </div>
+                </div>
+                <!-- Add more ticket cards as needed -->
+            </div>
+        </main>
+    </div>
+
+    <!-- My Tickets Section -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="card">
+            <h2 class="text-2xl font-bold text-white mb-6 flex items-center">
+                🎫 My Tickets
+                <button onclick="loadUserTickets()"
+                    class="ml-auto bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition duration-150">
+                    Refresh Tickets
+                </button>
+            </h2>
+
+            <div id="tickets-container" class="space-y-4">
+                <div class="text-center py-8 text-gray-400">
+                    <div class="text-4xl mb-4">🎫</div>
+                    <p>Loading your tickets...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Modal -->
+    <div id="ticketModal" class="modal-overlay fixed inset-0 z-[100] hidden items-center justify-center opacity-0">
+        <!-- Modal Content Container -->
+        <div
+            class="modal-content bg-gray-900 w-full max-w-4xl mx-4 rounded-2xl shadow-2xl transform scale-95 border border-indigo-700">
+            <!-- Close Button -->
+            <div class="flex justify-end p-4">
+                <button id="closeModalBtn" class="text-gray-400 hover:text-indigo-400 text-3xl font-light leading-none">
+                    &times;
+                </button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 p-8 md:p-12">
+                <!-- Left Column: Unique ID & QR Code -->
+                <div
+                    class="lg:col-span-1 flex flex-col items-center justify-center bg-gray-800 p-6 rounded-xl border border-gray-700">
+                    <h2 class="text-xs text-indigo-400 font-medium tracking-widest uppercase mb-2">Ticket ID</h2>
+                    <p id="ticket-id" class="text-xl font-mono text-white mb-6"></p>
+                    <!-- Placeholder for QR Code -->
+                    <img id="ticket-qr" src="https://placehold.co/200x200/2563EB/ffffff/png?text=SCAN+ME" alt="QR Code"
+                        class="w-48 h-48 rounded-lg mb-6 shadow-xl">
+                    <button
+                        class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 rounded-lg transition duration-200">
+                        Print Ticket
+                    </button>
+                </div>
+                <!-- Right Column: Event and Purchase Details -->
+                <div class="lg:col-span-2 space-y-6">
+                    <h1 id="event-name" class="text-4xl font-extrabold text-white leading-tight"></h1>
+                    <p id="event-description" class="text-gray-400 text-lg border-b border-gray-700 pb-4"></p>
+                    <!-- Detail Grid -->
+                    <div class="grid grid-cols-2 gap-y-6 gap-x-4">
+                        <!-- Row 1 -->
+                        <div>
+                            <p class="text-xs text-indigo-400 font-medium uppercase mb-1">Date & Time</p>
+                            <p id="event-datetime" class="text-lg font-semibold text-gray-200"></p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-indigo-400 font-medium uppercase mb-1">Ticket Type</p>
+                            <p id="ticket-type" class="text-lg font-semibold text-gray-200"></p>
+                        </div>
+                        <!-- Row 2 -->
+                        <div>
+                            <p class="text-xs text-indigo-400 font-medium uppercase mb-1">Location</p>
+                            <p id="event-location" class="text-lg font-semibold text-gray-200"></p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-indigo-400 font-medium uppercase mb-1">Purchased By</p>
+                            <p id="buyer-name" class="text-lg font-semibold text-gray-200"></p>
+                        </div>
+                        <!-- Row 3 -->
+                        <div>
+                            <p class="text-xs text-indigo-400 font-medium uppercase mb-1">Total Paid</p>
+                            <p id="ticket-price" class="text-2xl font-extrabold text-green-400"></p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-indigo-400 font-medium uppercase mb-1">Entry Status</p>
+                            <p id="entry-status" class="text-lg font-semibold text-yellow-400"></p>
+                        </div>
+                    </div>
+                    <!-- Disclaimer -->
+                    <p class="text-xs text-gray-500 pt-4 border-t border-gray-800">
+                        *This ticket is non-transferable. Please present a valid ID at the entry gate for verification.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- END TICKET DETAILS MODAL -->
+
+    <!-- M-Pesa Payment Modal -->
+    <div id="mpesaModal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-sm w-full text-gray-900 relative">
+            <button onclick="closeMpesaModal()"
+                class="absolute top-3 right-3 text-gray-400 hover:text-indigo-500 text-2xl font-bold">&times;</button>
+            <h2 class="text-2xl font-bold mb-4 text-indigo-600">M-Pesa Payment</h2>
+            <form id="mpesaForm" onsubmit="return simulateMpesaPayment(event)">
+                <label class="block mb-2 font-semibold">Phone Number</label>
+                <input type="tel" id="mpesa-phone" required pattern="^07\d{8}$" placeholder="e.g. 0712345678"
+                    class="w-full border border-gray-300 rounded px-3 py-2 mb-4" />
+                <label class="block mb-2 font-semibold">Amount</label>
+                <input type="number" id="mpesa-amount" required min="1"
+                    class="w-full border border-gray-300 rounded px-3 py-2 mb-4" />
+                <button type="submit"
+                    class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold text-sm transition mb-2">Pay
+                    with M-Pesa</button>
+                <div id="mpesa-status" class="text-center text-green-600 font-semibold hidden">Payment Successful!</div>
+            </form>
+        </div>
+    </div>
+    <!-- END M-PESA PAYMENT MODAL -->
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 mt-12 py-10">
+        <div class="max-w-7xl mx-auto px-6 text-center text-gray-500 text-sm">
+            <p>&copy; 2024 Tickify. All rights reserved. | <a href="#" class="hover:text-indigo-400">Privacy Policy</a>
+                | <a href="#" class="hover:text-indigo-400">Terms of Service</a></p>
+            <!-- Social Media Links -->
+            <div class="flex justify-center space-x-6 mt-4">
+                <a href="https://facebook.com" target="_blank" aria-label="Facebook"
+                    class="hover:text-indigo-400 transition">
+                    <svg class="w-6 h-6 inline" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M22 12c0-5.522-4.477-10-10-10S2 6.478 2 12c0 4.991 3.657 9.128 8.438 9.877v-6.987h-2.54v-2.89h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.242 0-1.632.771-1.632 1.562v1.875h2.773l-.443 2.89h-2.33v6.987C18.343 21.128 22 16.991 22 12" />
+                    </svg>
+                </a>
+                <a href="https://twitter.com" target="_blank" aria-label="Twitter"
+                    class="hover:text-indigo-400 transition">
+                    <svg class="w-6 h-6 inline" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M22.46 5.924c-.793.352-1.645.59-2.54.698a4.48 4.48 0 0 0 1.963-2.475 8.94 8.94 0 0 1-2.828 1.082 4.48 4.48 0 0 0-7.633 4.086A12.72 12.72 0 0 1 3.11 4.868a4.48 4.48 0 0 0 1.388 5.976 4.47 4.47 0 0 1-2.03-.561v.057a4.48 4.48 0 0 0 3.593 4.393 4.5 4.5 0 0 1-2.025.077 4.48 4.48 0 0 0 4.184 3.112A8.98 8.98 0 0 1 2 19.54a12.67 12.67 0 0 0 6.88 2.017c8.26 0 12.785-6.84 12.785-12.785 0-.195-.004-.39-.013-.583A9.14 9.14 0 0 0 24 4.59a8.94 8.94 0 0 1-2.54.698z" />
+                    </svg>
+                </a>
+                <a href="https://instagram.com" target="_blank" aria-label="Instagram"
+                    class="hover:text-indigo-400 transition">
+                    <svg class="w-6 h-6 inline" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.334 3.608 1.308.974.974 1.246 2.242 1.308 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.334 2.633-1.308 3.608-.974.974-2.242 1.246-3.608 1.308-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.334-3.608-1.308-.974-.974-1.246-2.242-1.308-3.608C2.175 15.647 2.163 15.267 2.163 12s.012-3.584.07-4.85c.062-1.366.334-2.633 1.308-3.608.974-.974 2.242-1.246 3.608-1.308C8.416 2.175 8.796 2.163 12 2.163zm0-2.163C8.741 0 8.332.013 7.052.072 5.775.13 4.602.402 3.635 1.37 2.668 2.338 2.396 3.511 2.338 4.788.013 8.332 0 8.741 0 12c0 3.259.013 3.668.072 4.948.058 1.277.33 2.45 1.297 3.417.967.967 2.14 1.239 3.417 1.297C8.332 23.987 8.741 24 12 24s3.668-.013 4.948-.072c1.277-.058 2.45-.33 3.417-1.297.967-.967 1.239-2.14 1.297-3.417.059-1.28.072-1.689.072-4.948 0-3.259-.013-3.668-.072-4.948-.058-1.277-.33-2.45-1.297-3.417-.967-.967-2.14-1.239-3.417-1.297C15.668.013 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zm0 10.162a3.999 3.999 0 1 1 0-7.998 3.999 3.999 0 0 1 0 7.998zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </footer>
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="ticket-manager.js"></script>
+    <script>
+        // Modal logic for ticket details with unique ticket number
+        const modal = document.getElementById('ticketModal');
+        const modalContent = modal.querySelector('.modal-content');
+
+        // Buy Ticket logic
+        document.querySelectorAll('.buy-ticket-btn').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                // Show M-Pesa modal
+                document.getElementById('mpesaModal').classList.remove('hidden');
+                // Optionally set amount dynamically:
+                const card = btn.closest('.ticket-card');
+                document.getElementById('mpesa-amount').value = card ? (card.dataset.price ? card.dataset.price.replace(/[^0-9.]/g, '') : '') : '';
+                // Store reference to the Buy button for later
+                window.currentBuyBtn = btn;
+            });
+        });
+
+        // Open modal when any "View Ticket" button is clicked
+        document.querySelectorAll('.view-ticket-btn').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const card = btn.closest('.ticket-card');
+                const ticketId = card.dataset.ticketId || '';
+
+                document.getElementById('ticket-id').textContent = ticketId;
+                document.getElementById('event-name').textContent = card.dataset.event || '';
+                document.getElementById('event-description').textContent = card.dataset.description || '';
+                document.getElementById('event-datetime').textContent = card.dataset.date || '';
+                document.getElementById('ticket-type').textContent = card.dataset.type || '';
+                document.getElementById('event-location').textContent = card.dataset.venue || '';
+                document.getElementById('buyer-name').textContent = card.dataset.buyer || '';
+                document.getElementById('ticket-price').textContent = card.dataset.price || '';
+                document.getElementById('entry-status').textContent = card.dataset.status || '';
+
+                // Generate QR Code
+                const qrContainer = document.getElementById('ticket-qr');
+                qrContainer.innerHTML = ''; // Clear previous QR
+                // Remove the src attribute if it was an image tag, or just use a div
+                // The existing HTML has an img tag. We should replace it with a div for qrcode.js or let qrcode.js append to it.
+                // Better to replace the img with a div in the HTML first, but here we can just replace the element dynamically or use a container.
+
+                // Let's create a new div for the QR code if it doesn't exist, or clear the existing one.
+                // Actually, qrcode.js appends a canvas or img. 
+                // Let's replace the img with a div container in the HTML via JS for now to avoid changing HTML structure too much if not needed.
+                // But wait, the HTML has <img id="ticket-qr" ...>. qrcode.js needs a container.
+
+                // Let's fix the HTML structure in a separate edit or handle it here. 
+                // I will replace the img with a div in this script block for simplicity if I can't edit HTML structure easily.
+                // Actually, I can just hide the img and append a new div, or replace the img element.
+
+                let qrDiv = document.getElementById('qrcode-container');
+                if (!qrDiv) {
+                    qrDiv = document.createElement('div');
+                    qrDiv.id = 'qrcode-container';
+                    qrDiv.className = 'w-48 h-48 bg-white p-2 rounded-lg mb-6 shadow-xl flex items-center justify-center';
+                    const oldImg = document.getElementById('ticket-qr');
+                    if (oldImg) oldImg.parentNode.replaceChild(qrDiv, oldImg);
+                }
+                qrDiv.innerHTML = ''; // Clear
+
+                new QRCode(qrDiv, {
+                    text: ticketId,
+                    width: 160,
+                    height: 160,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+                setTimeout(() => {
+                    modal.classList.add('opacity-100');
+                    modalContent.classList.remove('scale-95');
+                }, 10);
+            });
+        });
+
+        // Also open modal if card itself is clicked (only if purchased)
+        document.querySelectorAll('.ticket-card').forEach(card => {
+            card.addEventListener('click', function (e) {
+                if (e.target.classList.contains('buy-ticket-btn')) return;
+                const viewBtn = card.querySelector('.view-ticket-btn');
+                if (viewBtn && !viewBtn.classList.contains('hidden')) {
+                    document.getElementById('ticket-id').textContent = card.dataset.ticketId || '';
+                    document.getElementById('event-name').textContent = card.dataset.event || '';
+                    document.getElementById('event-description').textContent = card.dataset.description || '';
+                    document.getElementById('event-datetime').textContent = card.dataset.date || '';
+                    document.getElementById('ticket-type').textContent = card.dataset.type || '';
+                    document.getElementById('event-location').textContent = card.dataset.venue || '';
+                    document.getElementById('buyer-name').textContent = card.dataset.buyer || '';
+                    document.getElementById('ticket-price').textContent = card.dataset.price || '';
+                    document.getElementById('entry-status').textContent = card.dataset.status || '';
+                    modal.classList.remove('hidden');
+                    modal.style.display = 'flex';
+                    setTimeout(() => {
+                        modal.classList.add('opacity-100');
+                        modalContent.classList.remove('scale-95');
+                    }, 10);
+                }
+            });
+        });
+
+        // Close modal logic
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target.id === 'ticketModal') closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+        });
+        function closeModal() {
+            modal.classList.remove('opacity-100');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            }, 300);
+        }
+        // Cart and Order History functions removed
+        // M-Pesa Modal logic
+        const mpesaModal = document.getElementById('mpesaModal');
+        function closeMpesaModal() {
+            mpesaModal.classList.add('hidden');
+            mpesaModal.style.display = 'none';
+        }
+        function simulateMpesaPayment(event) {
+            event.preventDefault();
+            // Simulate payment processing
+            document.getElementById('mpesa-status').textContent = "Processing payment...";
+            document.getElementById('mpesa-status').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('mpesa-status').textContent = "Payment Successful!";
+                // Mark ticket as purchased
+                if (window.currentBuyBtn) {
+                    window.currentBuyBtn.disabled = true;
+                    window.currentBuyBtn.textContent = "Purchased!";
+                    window.currentBuyBtn.classList.remove('bg-green-500', 'hover:bg-green-600');
+                    window.currentBuyBtn.classList.add('bg-gray-400', 'cursor-not-allowed');
+                    // Show the View Ticket button
+                    const viewBtn = window.currentBuyBtn.parentElement.querySelector('.view-ticket-btn');
+                    if (viewBtn) viewBtn.classList.remove('hidden');
+                }
+                setTimeout(() => {
+                    closeMpesaModal();
+                }, 1200);
+            }, 1500);
+            return false;
+        }
+    </script>
+</body>
+
+</html>

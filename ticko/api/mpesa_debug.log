@@ -1,0 +1,50 @@
+2025-11-24 20:03:47 - Token Request Response: {
+            "access_token": "IbiX0wtkypWi5QGEGE3X9AjTrtC4",
+            "expires_in": "3599"
+        }
+        
+2025-11-24 20:04:46 - Token Request Response: {
+            "access_token": "uFcnMG69giA0ItY1KGS9jtyIetDw",
+            "expires_in": "3599"
+        }
+        
+2025-11-24 20:19:19 - Token Request Response: {
+            "access_token": "qDXdcPXNUZdKS9hGHHFHw6Z0fFG3",
+            "expires_in": "3599"
+        }
+        
+2025-11-24 20:19:20 - STK Push Request Data: {"BusinessShortCode":"174379","Password":"MTc0Mzc5YmZiMjc5ZjlhYTliZGJjZjE1OGU5N2RkNzFhNDY3Y2QyZTBjODkzMDU5YjEwZjc4ZTZiNzJhZGExZWQyYzkxOTIwMjUxMTI0MjAxOTE5","Timestamp":"20251124201919","TransactionType":"CustomerPayBillOnline","Amount":1,"PartyA":"254113591845","PartyB":"174379","PhoneNumber":"254113591845","CallBackURL":"https:\/\/your-ngrok-url.ngrok-free.app\/ticko\/api\/mpesa_callback.php","AccountReference":"Tickify","TransactionDesc":"Ticket Payment"}
+2025-11-24 20:19:20 - STK Push Response: {
+                    "requestId":"47bf-4fb0-8f1d-0bc74d8bb44010335",
+                    "errorCode": "404.001.03",
+                    "errorMessage": "Invalid Access Token"
+                }
+            
+2025-11-27 06:24:56 - Token Request Response: {
+            "access_token": "C29QOHAQYtbnYB67x7ESXjMfxdmN",
+            "expires_in": "3599"
+        }
+        
+2025-11-27 06:24:57 - STK Push Request Data: {"BusinessShortCode":"174379","Password":"MTc0Mzc5YmZiMjc5ZjlhYTliZGJjZjE1OGU5N2RkNzFhNDY3Y2QyZTBjODkzMDU5YjEwZjc4ZTZiNzJhZGExZWQyYzkxOTIwMjUxMTI3MDYyNDU2","Timestamp":"20251127062456","TransactionType":"CustomerPayBillOnline","Amount":1,"PartyA":"254113591845","PartyB":"174379","PhoneNumber":"254113591845","CallBackURL":"https:\/\/your-ngrok-url.ngrok-free.app\/ticko\/api\/mpesa_callback.php","AccountReference":"Tickify","TransactionDesc":"Ticket Payment"}
+2025-11-27 06:24:57 - STK Push Response: {
+            "MerchantRequestID":"65c1-4675-96a1-ce3150ced5c67375",
+            "CheckoutRequestID":"ws_CO_27112025082457601113591845",
+            "ResponseCode": "0",
+            "ResponseDescription":"Success. Request accepted for processing",
+            "CustomerMessage":"Success. Request accepted for processing"
+        }
+        
+2025-11-27 06:25:54 - Token Request Response: {
+            "access_token": "MtClQncSbOkbvxgIn7t8cLrMpP0i",
+            "expires_in": "3599"
+        }
+        
+2025-11-27 06:25:55 - STK Push Request Data: {"BusinessShortCode":"174379","Password":"MTc0Mzc5YmZiMjc5ZjlhYTliZGJjZjE1OGU5N2RkNzFhNDY3Y2QyZTBjODkzMDU5YjEwZjc4ZTZiNzJhZGExZWQyYzkxOTIwMjUxMTI3MDYyNTU0","Timestamp":"20251127062554","TransactionType":"CustomerPayBillOnline","Amount":1,"PartyA":"254113591845","PartyB":"174379","PhoneNumber":"254113591845","CallBackURL":"https:\/\/your-ngrok-url.ngrok-free.app\/ticko\/api\/mpesa_callback.php","AccountReference":"Tickify","TransactionDesc":"Ticket Payment"}
+2025-11-27 06:25:55 - STK Push Response: {
+            "MerchantRequestID":"65c1-4675-96a1-ce3150ced5c67385",
+            "CheckoutRequestID":"ws_CO_27112025082555626113591845",
+            "ResponseCode": "0",
+            "ResponseDescription":"Success. Request accepted for processing",
+            "CustomerMessage":"Success. Request accepted for processing"
+        }
+        
